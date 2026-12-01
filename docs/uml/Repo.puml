@@ -1,0 +1,80 @@
+@startuml
+
+abstract class Product {
+    - id : Long
+    - name : String
+    - price : double
+    + getSummary() : String
+}
+
+class DigitalProduct {
+    - downloadUrl : String
+    - fileSizeMB : double
+    - discountedPrice : double
+    + getSummary() : String
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+}
+
+class PhysicalProduct {
+    - weightKg : double
+    - dimensions : String
+    - discountedPrice : double
+    + getSummary() : String
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+}
+
+interface Discountable {
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+}
+
+class ProductController {
+    - productService : ProductService
+    + getProducts() : List<Product>
+    + getProductById(id : Long) : Product
+    + addProduct(product : Product) : Product
+    + deleteProduct(id : Long) : void
+    + search(name : String) : List<Product>
+    + getSummaries() : List<String>
+}
+
+class ProductService {
+    - repository : ProductRepository
+    + getAllProducts() : List<Product>
+    + getProductById(id : Long) : Product
+    + addProduct(product : Product) : Product
+    + deleteProduct(id : Long) : void
+    + findByName(name : String) : List<Product>
+    + getAllSummaries() : List<String>
+}
+
+interface ProductRepository {
+    + findAll() : List<Product>
+    + findById(id : Long) : Optional<Product>
+    + save(product : Product) : Product
+    + delete(id : Long) : void
+}
+
+class InMemoryProductRepository {
+    - store : Map<Long, Product>
+    - nextId : Long
+    + findAll() : List<Product>
+    + findById(id : Long) : Optional<Product>
+    + save(product : Product) : Product
+    + delete(id : Long) : void
+}
+
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+
+ProductRepository <|.. InMemoryProductRepository
+
+ProductController ..> ProductService
+ProductService ..> ProductRepository
+
+@enduml
